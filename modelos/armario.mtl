@@ -1,0 +1,8 @@
+newmtl madeira
+Kd 0.48 0.30 0.16
+
+newmtl porta
+Kd 0.66 0.42 0.23
+
+newmtl metal
+Kd 0.90 0.78 0.30

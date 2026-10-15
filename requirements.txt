@@ -1,0 +1,6 @@
+glfw
+PyOpenGL
+PyOpenGL_accelerate
+pyglm
+numpy
+Pillow>=10.1

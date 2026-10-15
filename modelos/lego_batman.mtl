@@ -1,0 +1,70 @@
+# File produced by Open Asset Import Library (http://www.assimp.sf.net)
+# (assimp v5.3.0)
+
+newmtl black
+Kd 0 0 0
+Ka 0 0 0
+Ks 1 1 1
+Ke 0 0 0
+Tf 0 0 0
+d 1
+Ns 300
+illum 2
+
+newmtl cape
+Kd 0.800000012 0.800000012 0.800000012
+Ka 0 0 0
+d 1
+illum 1
+map_Kd D:\videos\models\Batman\cape_DIFF.jpg
+bump D:\videos\models\Batman\cape_DIFF.jpg
+map_bump D:\videos\models\Batman\cape_DIFF.jpg
+
+newmtl lambert1
+Kd 0.400000006 0.400000006 0.400000006
+Ka 0 0 0
+d 1
+illum 1
+
+newmtl textured
+Kd 0.800000012 0.800000012 0.800000012
+Ka 0 0 0
+Ks 0.680722892 0.680722892 0.680722892
+Ke 0 0 0
+Tf 0 0 0
+d 1
+Ns 151.857468
+illum 2
+map_Kd D:\videos\models\Batman\texture.png
+map_d D:\videos\models\Batman\texture.png
+
+newmtl skin
+Kd 0.568080008 0.354320019 0.267280012
+Ka 0 0 0
+Ks 1 1 1
+Ke 0 0 0
+Tf 0 0 0
+d 1
+Ns 300
+illum 2
+
+newmtl white
+Kd 0.800000012 0.800000012 0.800000012
+Ka 0 0 0
+Ks 0.5 0.5 0.5
+Ke 0 0 0
+Tf 0 0 0
+d 1
+Ns 300
+illum 2
+
+newmtl batarang
+Kd 0.00481927721 0.00481927721 0.00481927721
+Ka 0 0 0
+Ks 1 1 1
+Ke 0 0 0
+Tf 0 0 0
+d 1
+Ns 300
+illum 2
+
