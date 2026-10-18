@@ -30,7 +30,7 @@ TOTAL_CARDS = 10      # cartas do Coringa espalhadas pela sala
 START_BATARANGS = 5   # batarangues no inventário ao começar
 PICKUP_RANGE = 3.5    # distância máxima para pegar um item (câmera 2)
 INTERACT_RANGE = 6.0  # distância máxima para clicar no armário (câmera 2)
-CLICK_TOLERANCE = 8.0 # px: soltar o mouse a menos que isso do ponto do clique conta como clique, não arrasto
+CLICK_TOLERANCE = 8.0 # px: soltar o mouse a menos que isso do ponto do clique conta como clique
 
 # Item na mão (câmera 2): posição no espaço da câmera, rotação em x e rotação base em y
 HELD_POSES = {
@@ -48,7 +48,6 @@ class App:
         glfw.window_hint(glfw.CONTEXT_VERSION_MAJOR, 3)
         glfw.window_hint(glfw.CONTEXT_VERSION_MINOR, 3)
         glfw.window_hint(glfw.OPENGL_PROFILE, glfw.OPENGL_CORE_PROFILE)
-        glfw.window_hint(glfw.OPENGL_FORWARD_COMPAT, GL_TRUE)  # necessário no macOS
 
         self.window = glfw.create_window(width, height, title, None, None)
         if not self.window:
@@ -565,20 +564,36 @@ class App:
             self.ui.end()
 
     def run(self):
+        """Loop principal: eventos, atualização da cena e renderização."""
         last_time = glfw.get_time()
-        while not glfw.window_should_close(self.window):
-            now = glfw.get_time()
-            dt = now - last_time
-            last_time = now
 
-            glfw.poll_events()
-            self._process_input(dt)
-            self._update(min(dt, 0.05))
-            self._render()
-            glfw.swap_buffers(self.window)
+        try:
+            while not glfw.window_should_close(self.window):
+                # Delta time evita que o movimento dependa da taxa de quadros.
+                now = glfw.get_time()
+                dt = min(now - last_time, 0.05)
+                last_time = now
 
-        glfw.terminate()
+                # 1. Processa eventos do teclado e do mouse.
+                glfw.poll_events()
+
+                # 2. Atualiza os elementos da cena.
+                self._process_input(dt)
+                self._update(dt)
+
+                # 3. Desenha e apresenta o quadro.
+                self._render()
+                glfw.swap_buffers(self.window)
+        finally:
+            # Encerra o GLFW mesmo se ocorrer um erro durante o loop.
+            glfw.terminate()
+
+
+def main():
+    """Ponto de entrada da aplicação."""
+    app = App()
+    app.run()
 
 
 if __name__ == "__main__":
-    App().run()
+    main()
