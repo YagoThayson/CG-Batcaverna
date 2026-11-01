@@ -26,6 +26,9 @@ class Shader:
         loc = glGetUniformLocation(self.program, name)
         glUniform3fv(loc, 1, glm.value_ptr(value))
 
+    def set_float(self, name, value):
+        glUniform1f(glGetUniformLocation(self.program, name), float(value))
+
     def set_int(self, name, value):
         glUniform1i(glGetUniformLocation(self.program, name), value)
 

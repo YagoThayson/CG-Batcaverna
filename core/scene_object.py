@@ -3,16 +3,20 @@ import glm
 
 class SceneObject:
     def __init__(self, mesh, position=(0, 0, 0), rotation=(0, 0, 0),
-                 scale=(1, 1, 1), color=(1, 1, 1), texture=None, uv_scale=(1, 1)):
+                 scale=(1, 1, 1), color=(1, 1, 1), texture=None, uv_scale=(1, 1),
+                 emissive=(0, 0, 0)):
         self.mesh = mesh
         self.position = glm.vec3(*position)
         self.rotation = glm.vec3(*rotation)  # graus (x, y, z)
         self.scale = glm.vec3(*scale)
         self.color = glm.vec3(*color)
+        self.emissive = glm.vec3(*emissive)
         self.is_surface = False        # outros objetos podem ser apoiados em cima dele (ex.: bancada)
         self.rests_on_surface = False  # se apoia em cima de superfícies (ex.: boneco)
         self.pickup_kind = None        # None = não pode ser pego; senão, a chave na mochila (câmera 2)
         self.opens_minigame = False    # clicar nele (sem arrastar) abre o minigame dos trajes
+        self.group_id = None           # identifica objetos que devem se mover juntos
+        self.visible = True            # permite objetos auxiliares usados apenas para colisão
         self.texture = texture
         self.uv_scale = glm.vec2(*uv_scale)  # quantas vezes a textura repete
 
@@ -24,8 +28,11 @@ class SceneObject:
         return glm.scale(m, self.scale)
 
     def draw(self, shader):
+        if not self.visible:
+            return
         shader.set_mat4("model", self.model_matrix())
         shader.set_vec3("objectColor", self.color)
+        shader.set_vec3("emissiveColor", self.emissive)
         shader.set_vec2("uvScale", self.uv_scale)
         if self.texture:
             self.texture.bind(0)

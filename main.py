@@ -16,6 +16,7 @@ from core.mesh import Mesh
 from core.model import Model
 from core.picking import ray_aabb
 from core.projectile import Projectile
+from core.reactor import build_reactor
 from core.scene_object import SceneObject
 from core.shader import Shader
 from core.texture import Texture
@@ -71,7 +72,10 @@ class App:
 
         # Cena: chão + 4 paredes. Os objetos entram pelo menu (catálogo).
         self.objects = self._build_room(ROOM_SIZE)
-        self.movables = []
+        self.reactor_objects, self.reactor_light_pos = build_reactor(position=(0.0, 0.0, -3.5))
+        self.reactor_anchor = self.reactor_objects[0]  # volume de colisão e referência de posição
+        self.objects.extend(self.reactor_objects)
+        self.movables = list(self.reactor_objects)
         self.dragger = ObjectDragger(ROOM_SIZE / 2.0)
 
         # Menu (HUD 2D) com o catálogo de objetos
@@ -172,6 +176,11 @@ class App:
         )
         bancada = Model.from_obj(BASE_DIR / "modelos" / "bancada_teste.obj", fit_size=4.0)
 
+        batwing = Model.from_obj(
+            BASE_DIR / "modelos" / "batwing.obj",
+            fit_size=6.0,
+        )
+
         lego = BASE_DIR / "texturas" / "lego"
         batman_lego = Model.from_obj(
             BASE_DIR / "modelos" / "lego_batman.obj",
@@ -186,6 +195,7 @@ class App:
 
         return [
             CatalogItem("Batmóvel", batmobile),
+            CatalogItem("Batwing", batwing),
             CatalogItem("Bancada (teste)", bancada, color=(0.7, 0.7, 0.75), is_surface=True),
             CatalogItem("Boneco Batman (LEGO)", batman_lego, rests_on_surface=True,
                         pickup_kind="boneco"),
@@ -198,7 +208,11 @@ class App:
         return CatalogItem("Batarangue", model, color=(2.2, 2.2, 2.2))
 
     def _spawn(self, item):
-        """Cria uma instância do item do catálogo no centro da sala."""
+        # Cria um objeto na cena a partir de um item do catálogo. para não poder duplicar .
+        if any(obj.mesh is item.model for obj in self.movables):
+            # DEPOIS TEM COMO VC FAZER UM DIALOGO PARA EXIBIR ESSE ERRO? 
+            print(" Este objeto já existe nesta cena!")
+            return
         obj = SceneObject(item.model, color=item.color)
         obj.is_surface = item.is_surface
         obj.rests_on_surface = item.rests_on_surface
@@ -535,11 +549,23 @@ class App:
                 self.minigame.draw(self.ui, win_w, win_h)
                 self.ui.end()
             return
-
+    
         self.shader.use()
         self.shader.set_mat4("view", self.camera.view())
         self.shader.set_mat4("projection", self.camera.projection(aspect))
         self.shader.set_vec3("lightDir", self.light_dir)
+        camera_world = glm.inverse(self.camera.view()) * glm.vec4(0, 0, 0, 1)
+        self.shader.set_vec3("viewPos", glm.vec3(camera_world))
+        # A luz acompanha o reator quando ele é arrastado.
+        self.reactor_light_pos = glm.vec3(
+            self.reactor_anchor.position.x,
+            self.reactor_anchor.position.y + 1.55,
+            self.reactor_anchor.position.z
+        )
+        # Implemnentei a luz ai, antes era estava FIXA nas paredes, RESOLVI A GAMBIARRA KKKKKKKKKK (Apague esse comentario depois viu)
+        self.shader.set_vec3("pointLightPos", self.reactor_light_pos)
+        self.shader.set_vec3("pointLightColor", glm.vec3(0.18, 0.72, 1.0))
+        self.shader.set_float("pointLightIntensity", 5.0)
 
         for obj in self.objects:
             obj.draw(self.shader)
