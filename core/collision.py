@@ -4,7 +4,7 @@ import math
 
 
 class CollisionGrid:
-    def __init__(self, room_size, cell_size=1.0, origin=None):
+    def __init__(self, room_size, cell_size=5, origin=None):
 
         if isinstance(room_size, (int, float)):
             self.width = float(room_size)

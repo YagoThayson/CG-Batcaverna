@@ -14,6 +14,7 @@ class CatalogItem:
     rests_on_surface: bool = False  # ao passar sobre uma superfície, fica apoiado nela (ex.: boneco)
     pickup_kind: str = None         # se não for None, pode ser pego na câmera 2 (chave da mochila)
     opens_minigame: bool = False    # clicar no objeto (sem arrastar) abre o minigame dos trajes
+    spawn_factory: object = None   # função que cria um grupo de objetos (ex.: reator)
 
 
 class CatalogMenu:
@@ -49,7 +50,7 @@ class CatalogMenu:
         ui.rect(x + 2, y + 2, w - 4, h - 4, (0.04, 0.04, 0.07, 0.88))
 
         ui.text("CATÁLOGO", x + 16, y + 10, 22, YELLOW)
-        ui.text("clique para adicionar à sala", x + 16, y + 38, 13, GRAY)
+        ui.text("clique para adicionar na batcaverna", x + 16, y + 38, 13, GRAY)
 
         for i, item in enumerate(self.items):
             row_y = y + self.HEADER + i * self.ROW

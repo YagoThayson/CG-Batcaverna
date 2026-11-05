@@ -72,10 +72,11 @@ class App:
 
         # Cena: chão + 4 paredes. Os objetos entram pelo menu (catálogo).
         self.objects = self._build_room(ROOM_SIZE)
-        self.reactor_objects, self.reactor_light_pos = build_reactor(position=(0.0, 0.0, -3.5))
-        self.reactor_anchor = self.reactor_objects[0]  # volume de colisão e referência de posição
-        self.objects.extend(self.reactor_objects)
-        self.movables = list(self.reactor_objects)
+        # O reator agora é criado pelo catálogo, como os demais objetos.
+        self.reactor_objects = []
+        self.reactor_anchor = None
+        self.reactor_light_pos = glm.vec3(0.0, 0.0, 0.0)
+        self.movables = []
         self.dragger = ObjectDragger(ROOM_SIZE / 2.0)
 
         # Menu (HUD 2D) com o catálogo de objetos
@@ -128,9 +129,6 @@ class App:
 
     # ---------- cena ----------
     def _build_room(self, size=20.0, height=8.0):
-        """Chão + 4 paredes reaproveitando o mesmo quad unitário.
-        Cada parede é o quad girado para ficar em pé, com a normal apontando
-        para dentro da sala."""
         quad = Mesh.quad(1.0)
         half = size / 2.0
         mid = height / 2.0
@@ -200,6 +198,7 @@ class App:
             CatalogItem("Boneco Batman (LEGO)", batman_lego, rests_on_surface=True,
                         pickup_kind="boneco"),
             CatalogItem("Armário de trajes", armario, opens_minigame=True),
+            CatalogItem("Reator", None, spawn_factory=build_reactor),
         ]
 
     def _build_batarang_item(self):
@@ -208,10 +207,24 @@ class App:
         return CatalogItem("Batarangue", model, color=(2.2, 2.2, 2.2))
 
     def _spawn(self, item):
-        # Cria um objeto na cena a partir de um item do catálogo. para não poder duplicar .
+        # Alguns itens, como o reator, são compostos por várias malhas agrupadas.
+        if item.spawn_factory is not None:
+            if any(obj.group_id == "reator" for obj in self.movables):
+                print("Este objeto já existe nesta cena!")
+                return
+
+            group_objects, light_pos = item.spawn_factory()
+            self.reactor_objects = group_objects
+            self.reactor_anchor = group_objects[0]  # volume de colisão e referência de posição
+            self.reactor_light_pos = light_pos
+            self.movables.extend(group_objects)
+            self.objects.extend(group_objects)
+            self.dragger.settle_all(self.movables)
+            return
+
+        # Impede duplicar modelos comuns do catálogo.
         if any(obj.mesh is item.model for obj in self.movables):
-            # DEPOIS TEM COMO VC FAZER UM DIALOGO PARA EXIBIR ESSE ERRO? 
-            print(" Este objeto já existe nesta cena!")
+            print("Este objeto já existe nesta cena!")
             return
         obj = SceneObject(item.model, color=item.color)
         obj.is_surface = item.is_surface
@@ -415,7 +428,6 @@ class App:
         return None
 
     def _collect(self):
-        """Pega o item mirado: ele sai da sala e vai para a mochila."""
         if self.camera is not self.fp_cam:
             return
         target = self._find_pickup_target()
@@ -481,10 +493,29 @@ class App:
         target = self._target_under_cursor()
         if target is None:
             return
-        if self.dragger.selected is target:
+
+        # Se o alvo pertence a um grupo, remove todas as peças de uma vez.
+        group_id = target.group_id
+        if group_id is not None:
+            removed = [obj for obj in self.movables if obj.group_id == group_id]
+        else:
+            removed = [target]
+
+        if self.dragger.selected in removed:
             self.dragger.end()
-        self.movables.remove(target)
-        self.objects.remove(target)
+
+        for obj in removed:
+            if obj in self.movables:
+                self.movables.remove(obj)
+            if obj in self.objects:
+                self.objects.remove(obj)
+
+        # A luz pontual só existe enquanto o grupo do reator estiver na cena.
+        if group_id == "reator":
+            self.reactor_objects = []
+            self.reactor_anchor = None
+            self.reactor_light_pos = glm.vec3(0.0, 0.0, 0.0)
+
         self.dragger.settle_all(self.movables)  # o que estava em cima volta pro chão
 
     def _cursor_ray(self, x, y):
@@ -549,23 +580,28 @@ class App:
                 self.minigame.draw(self.ui, win_w, win_h)
                 self.ui.end()
             return
-    
+
         self.shader.use()
         self.shader.set_mat4("view", self.camera.view())
         self.shader.set_mat4("projection", self.camera.projection(aspect))
         self.shader.set_vec3("lightDir", self.light_dir)
         camera_world = glm.inverse(self.camera.view()) * glm.vec4(0, 0, 0, 1)
         self.shader.set_vec3("viewPos", glm.vec3(camera_world))
-        # A luz acompanha o reator quando ele é arrastado.
-        self.reactor_light_pos = glm.vec3(
-            self.reactor_anchor.position.x,
-            self.reactor_anchor.position.y + 1.55,
-            self.reactor_anchor.position.z
-        )
-        # Implemnentei a luz ai, antes era estava FIXA nas paredes, RESOLVI A GAMBIARRA KKKKKKKKKK (Apague esse comentario depois viu)
+        # A luz acompanha o reator; sem reator, sua intensidade fica zerada.
+        if self.reactor_anchor is not None:
+            self.reactor_light_pos = glm.vec3(
+                self.reactor_anchor.position.x,
+                self.reactor_anchor.position.y + 1.55,
+                self.reactor_anchor.position.z
+            )
+            light_intensity = 5.0
+        else:
+            self.reactor_light_pos = glm.vec3(0.0, 0.0, 0.0)
+            light_intensity = 0.0
+
         self.shader.set_vec3("pointLightPos", self.reactor_light_pos)
         self.shader.set_vec3("pointLightColor", glm.vec3(0.18, 0.72, 1.0))
-        self.shader.set_float("pointLightIntensity", 5.0)
+        self.shader.set_float("pointLightIntensity", light_intensity)
 
         for obj in self.objects:
             obj.draw(self.shader)
