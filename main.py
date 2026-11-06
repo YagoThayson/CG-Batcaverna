@@ -23,7 +23,7 @@ from core.texture import Texture
 from core.ui import UIRenderer
 
 BASE_DIR = Path(__file__).parent
-ROOM_SIZE = 20.0  # lado da sala (chão quadrado)
+ROOM_SIZE = 35.0  # lado da sala (chão quadrado)
 ROTATION_STEP = 90.0  # graus por "clique" do scroll
 THROW_SPEED = 14.0    # velocidade inicial do arremesso (unidades/s)
 THROW_COOLDOWN = 0.4  # tempo até poder arremessar de novo (s)
@@ -191,6 +191,22 @@ class App:
 
         armario = Model.from_obj(BASE_DIR / "modelos" / "armario.obj", fit_size=4.2)
 
+        # Modelos adicionais convertidos de GLB para OBJ para usar o carregador atual.
+        bat_ski_boat = Model.from_obj(
+            BASE_DIR / "modelos" / "bat_ski_boat.obj",
+            fit_size=6.0,
+        )
+
+        bat_signal = Model.from_obj(
+            BASE_DIR / "modelos" / "bat_signal.obj",
+            textures={
+                "BatSignalMaterial": Texture(
+                    BASE_DIR / "texturas" / "bat_signal" / "bat_signal_basecolor.png"
+                ),
+            },
+            fit_size=4.5,
+        )
+
         return [
             CatalogItem("Batmóvel", batmobile),
             CatalogItem("Batwing", batwing),
@@ -198,6 +214,8 @@ class App:
             CatalogItem("Boneco Batman (LEGO)", batman_lego, rests_on_surface=True,
                         pickup_kind="boneco"),
             CatalogItem("Armário de trajes", armario, opens_minigame=True),
+            CatalogItem("Bat-Sinal", bat_signal),
+            CatalogItem("Bat-Ski-Boat", bat_ski_boat),
             CatalogItem("Reator", None, spawn_factory=build_reactor),
         ]
 
