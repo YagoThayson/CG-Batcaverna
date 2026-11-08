@@ -4,7 +4,7 @@ MIN_KD = 0.15  # preto puro some numa cena escura; este é o brilho mínimo da c
 
 
 def load_mtl_colors(obj_path):
-    """Lê o .mtl indicado no .obj e devolve {material: (r, g, b)} com a cor difusa (Kd)."""
+    # para ler o arquivo .mtl que acompanha um .obj e extrair as cores difusas dos materias do OBJ
     obj_path = Path(obj_path)
     mtl_name = None
     with open(obj_path, "r", encoding="utf-8", errors="ignore") as f:

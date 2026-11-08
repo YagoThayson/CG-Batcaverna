@@ -1,3 +1,0 @@
-newmtl BatSignalMaterial
-Kd 1 1 1
-map_Kd ../texturas/bat_signal/bat_signal_basecolor.png

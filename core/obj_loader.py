@@ -2,10 +2,6 @@ import numpy as np
 
 
 def load_obj_groups(path):
-    """Lê um .obj (v, vt, vn, f, usemtl) e devolve {material: (vertices, indices)}.
-    Cada vértice tem o layout do Mesh: posição (3) + normal (3) + uv (2).
-    Faces com mais de 3 vértices são triangularizadas em leque; se a face não tiver
-    normais, usa a normal plana. Faces antes de qualquer usemtl ficam no grupo ''."""
     positions, uvs, normals = [], [], []
     groups = {}  # material -> {"vertices": [], "indices": [], "cache": {}}
     current = ""

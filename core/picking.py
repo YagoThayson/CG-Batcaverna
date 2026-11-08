@@ -2,7 +2,6 @@ import glm
 
 
 def ray_aabb(origin, direction, bmin, bmax):
-    """Interseção raio x caixa alinhada aos eixos. Devolve t (distância) ou None."""
     t_min, t_max = 0.0, float("inf")
     for i in range(3):
         if abs(direction[i]) < 1e-8:
@@ -21,7 +20,6 @@ def ray_aabb(origin, direction, bmin, bmax):
 
 
 def ray_plane_y(origin, direction, y):
-    """Interseção do raio com o plano horizontal na altura y (ou None)."""
     if abs(direction.y) < 1e-8:
         return None
     t = (y - origin.y) / direction.y

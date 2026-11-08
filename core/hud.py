@@ -6,8 +6,7 @@ ITEM_NAMES = {"carta": "Carta do Coringa", "batarangue": "Batarangue", "boneco":
 
 
 class FirstPersonHUD:
-    """HUD da câmera 2: mira, aviso de item ao alcance, hotbar estilo Minecraft e
-    progresso das cartas."""
+    # camera 2D para desenhar a interface do jogador (mira, hotbar, prompt, etc.)
 
     SLOT, GAP, ICON = 52, 4, 40
 

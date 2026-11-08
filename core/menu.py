@@ -18,7 +18,7 @@ class CatalogItem:
 
 
 class CatalogMenu:
-    """Painel do catálogo: lista de itens clicáveis, desenhado em 2D (HUD)."""
+    
 
     X, Y, W = 16, 16, 300
     HEADER, ROW, FOOTER = 64, 40, 78

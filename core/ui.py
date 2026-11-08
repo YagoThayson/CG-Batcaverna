@@ -11,7 +11,6 @@ FONT_PATH = Path(__file__).parent.parent / "fontes" / "DejaVuSans.ttf"
 
 
 def load_font(size_px):
-    """DejaVu Sans (vem no projeto, suporta acentos). Se faltar, cai na fonte padrão."""
     try:
         return ImageFont.truetype(str(FONT_PATH), size_px)
     except OSError:
@@ -19,8 +18,7 @@ def load_font(size_px):
 
 
 class TextTexture:
-    """Texto rasterizado com Pillow e enviado à GPU como textura (branca, com alpha)."""
-
+    # Texto (string) enviado à GPU para ser desenhado em 2D pelo UIRenderer. A textura é criada
     def __init__(self, text, size_px):
         font = load_font(size_px)
         _, _, right, bottom = font.getbbox(text)

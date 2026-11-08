@@ -13,7 +13,7 @@ class Camera:
 
 
 class OrthoCamera(Camera):
-    """Câmera paralela/isométrica, usada para organizar os objetos."""
+    # Camera ortográfica, usada para visão de cima (mapa) e visão lateral (HUD).
 
     def __init__(self, target=(0, 0, 0), distance=30.0, size=16.0, yaw=45.0, pitch=35.0):
         self.target = glm.vec3(*target)

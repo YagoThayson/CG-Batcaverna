@@ -1,6 +1,5 @@
 class Inventory:
-    """Inventário estilo Minecraft: uma hotbar de 9 slots, cada slot com um tipo de item
-    e a quantidade (pilha). O slot selecionado define o item que fica na mão."""
+    # inventário do jogador: estilo mine 
 
     SLOTS = 9
 
@@ -9,8 +8,7 @@ class Inventory:
         self.selected = 0
 
     def add(self, kind, amount=1):
-        """Soma na pilha que já tem esse tipo; senão usa o primeiro slot vazio.
-        Devolve False se não couber (hotbar cheia)."""
+        # Adiciona à pilha desse tipo (ou cria uma nova pilha). False se não houver espaço.
         for slot in self.slots:
             if slot is not None and slot[0] == kind:
                 slot[1] += amount

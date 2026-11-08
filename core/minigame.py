@@ -11,12 +11,7 @@ RED = (1.0, 0.40, 0.35, 1.0)
 
 
 class SuitMinigame:
-    """Minigame 2D do armário: arrastar cada traje (imagem) para o cabide do ano em que
-    ele foi lançado. Enter confere; os certos ficam travados e os errados voltam à bandeja.
-
-    Imagens (troque pelos seus arquivos, mantendo os nomes):
-      minigame/fundo.png, minigame/cabide.png, minigame/trajes/traje_<ano>.png"""
-
+    # Minigame de arrumar os trajes do Batman nos cabides certos (ano do filme). Arrastar e soltar.
     MARGIN = 40
 
     def __init__(self, folder):

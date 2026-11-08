@@ -5,7 +5,6 @@ from OpenGL.GL import *
 
 
 class Mesh:
-    """Layout de cada vértice: posição (3) + normal (3) + uv (2)."""
 
     def __init__(self, vertices, indices):
         vertices = np.asarray(vertices, dtype=np.float32)

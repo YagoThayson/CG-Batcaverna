@@ -7,9 +7,6 @@ from core.obj_loader import load_obj_groups
 
 
 class Model:
-    """Conjunto de malhas (uma por material), cada uma com a sua textura ou cor.
-    Pode ser usado no lugar de um Mesh dentro de um SceneObject."""
-
     def __init__(self, parts):
         self.parts = parts  # lista de (Mesh, Texture ou None, cor glm.vec3)
         self.bounds_min = glm.vec3(*np.min([m.bounds_min for m, _, _ in parts], axis=0).tolist())
