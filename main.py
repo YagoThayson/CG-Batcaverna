@@ -15,6 +15,7 @@ from core.minigame import SuitMinigame
 from core.mesh import Mesh
 from core.model import Model
 from core.picking import ray_aabb
+from core.player_collision import PlayerCollision
 from core.projectile import Projectile
 from core.reactor import build_reactor
 from core.scene_object import SceneObject
@@ -120,6 +121,7 @@ class App:
         # Câmeras
         self.ortho_cam = OrthoCamera()
         self.fp_cam = FirstPersonCamera()
+        self.player_collision = PlayerCollision(ROOM_SIZE / 2.0)  # colisão do personagem (câmera 2)
         self.camera = self.ortho_cam
 
         self.light_dir = glm.vec3(-0.4, -1.0, -0.3)
@@ -234,6 +236,7 @@ class App:
             group_objects, light_pos = item.spawn_factory()
             self.reactor_objects = group_objects
             self.reactor_anchor = group_objects[0]  # volume de colisão e referência de posição
+            self.reactor_anchor.collision_shape = "circle"  # cilindro: o personagem contorna como círculo
             self.reactor_light_pos = light_pos
             self.movables.extend(group_objects)
             self.objects.extend(group_objects)
@@ -556,6 +559,8 @@ class App:
         self.dragger.end()
         self.camera = camera
         self.first_mouse = True
+        if camera is self.fp_cam:
+            self._resolve_player()  # se algo foi colocado em cima do personagem, ele é empurrado para fora
         self._sync_cursor()
 
     def _sync_cursor(self):
@@ -583,7 +588,21 @@ class App:
         forward = int(glfw.get_key(w, glfw.KEY_W) == glfw.PRESS) - int(glfw.get_key(w, glfw.KEY_S) == glfw.PRESS)
         right = int(glfw.get_key(w, glfw.KEY_D) == glfw.PRESS) - int(glfw.get_key(w, glfw.KEY_A) == glfw.PRESS)
         if forward or right:
-            self.fp_cam.move(forward, right, dt)
+            self._move_player(forward, right, dt)
+
+    def _player_obstacles(self):
+        """Objetos que bloqueiam o personagem. Em um grupo com volume de colisão invisível
+        (o reator), só o volume conta: as peças visíveis estão dentro dele."""
+        grouped = {o.group_id for o in self.movables if o.group_id is not None and not o.visible}
+        return [o for o in self.movables if o.group_id not in grouped or not o.visible]
+
+    def _resolve_player(self):
+        pos = self.fp_cam.position
+        pos.x, pos.z = self.player_collision.resolve(pos.x, pos.z, self._player_obstacles())
+
+    def _move_player(self, forward, right, dt):
+        self.fp_cam.move(forward, right, dt)
+        self._resolve_player()
 
     def _render(self):
         fb_w, fb_h = glfw.get_framebuffer_size(self.window)
